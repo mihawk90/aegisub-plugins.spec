@@ -1,0 +1,30 @@
+From 9219a853152eb05de3e1f921a62807c446819666 Mon Sep 17 00:00:00 2001
+From: witchymary <63314339+witchymary@users.noreply.github.com>
+Date: Thu, 11 Jun 2026 16:55:17 -0300
+Subject: [PATCH 3/8] [assytics] Fix integer truncation drift
+
+---
+ assytics/libass_profiler.c | 7 ++++++-
+ 1 file changed, 6 insertions(+), 1 deletion(-)
+
+diff --git a/assytics/libass_profiler.c b/assytics/libass_profiler.c
+index e3548e2..81e1bbc 100644
+--- a/assytics/libass_profiler.c
++++ b/assytics/libass_profiler.c
+@@ -51,7 +51,12 @@ int main(int argc, char *argv[]) {
+   FILE* outfile = fopen(outputfilename,"w");
+   fprintf(outfile, "%s\n", inputfilename);
+   fprintf(outfile, "time,total_image_size,largest_image_size,image_count,time_benchmark\n");
+-  for (long long t = 0; t < track_duration; t = t + 1000/fps) {
++
++  for (
++    long long frame_count = 0, t;
++    (t = (long long)((double)frame_count * 1000.0 / fps)) < track_duration;
++    ++frame_count
++  ) {
+     long long frame_total_image_size = 0;
+     long long frame_largest_image_size = 0;
+     long long frame_image_count = 0;
+-- 
+2.98.0
+

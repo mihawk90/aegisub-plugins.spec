@@ -5,5 +5,6 @@
 # .. except my stuff
 !.gitignore
 !*.spec
+!*.patch
 !build.sh
 !rpmlintrc

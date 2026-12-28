@@ -1,0 +1,30 @@
+From 7c4adfbf0caeb15ede934c2e3c6d632dfc0e47f9 Mon Sep 17 00:00:00 2001
+From: witchymary <63314339+witchymary@users.noreply.github.com>
+Date: Thu, 11 Jun 2026 17:01:59 -0300
+Subject: [PATCH 4/8] [assytics] Remove stride from image_size calculation
+
+`(stride * (h - 1)) + w` is for calculating the guaranteed allocation size in memory, which can be desirable, but it causes the image sizes for rect clip gradients to blow up. `w * h` is more in line with what users would expect
+---
+ assytics/libass_profiler.c | 6 ++++--
+ 1 file changed, 4 insertions(+), 2 deletions(-)
+
+diff --git a/assytics/libass_profiler.c b/assytics/libass_profiler.c
+index 81e1bbc..df7fc17 100644
+--- a/assytics/libass_profiler.c
++++ b/assytics/libass_profiler.c
+@@ -66,8 +66,10 @@ int main(int argc, char *argv[]) {
+     while(my_ass_images != NULL){
+       int h = my_ass_images->h;
+       int w = my_ass_images->w;
+-      int stride = my_ass_images->stride;
+-      long long image_size = stride*(h-1) + w;
++      // libass computes the total allocated memory as: stride*(h-1) + w
++      // but rect-clipped events inherit the stride size of its unclipped bitmap,
++      // causing bitmap sizes to blow up when it comes to rect-clip gradients.
++      long long image_size = w * h;
+       frame_total_image_size += image_size;
+       frame_largest_image_size = frame_largest_image_size > image_size ? frame_largest_image_size : image_size;
+       frame_image_count++;
+-- 
+2.98.0
+
