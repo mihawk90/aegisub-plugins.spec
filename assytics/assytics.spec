@@ -9,7 +9,7 @@
 
 Name:           assytics
 Version:        0^%{date}.%(c=%{commit}; echo ${c:0:7})
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Performance profiler for ASS subtitles using libass
 # no explicit license in upstream, but compiles against ISC lib
 License:        ISC
@@ -63,6 +63,9 @@ install -m755 -D %{SOURCE1} %{buildroot}%{_bindir}/assytics
 
 
 %changelog
+* Tue Dec 29 2026 Tarulia <mihawk.90+git@googlemail.com> - 0^20221113.20d6fea-2
+- rebased patches again to fix incorrect merge conflict resolution
+
 * Mon Dec 28 2026 Tarulia <mihawk.90+git@googlemail.com> - 0^20221113.20d6fea-1
 - initial packaging
 - custom wrapper script

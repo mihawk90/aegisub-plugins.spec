@@ -1,14 +1,14 @@
-From 4f3aa1b57d965c28feec4132c7fd141c0ca358fd Mon Sep 17 00:00:00 2001
+From ae3a2ea2f32a802addc535cdfde6842f28866bc3 Mon Sep 17 00:00:00 2001
 From: witchymary <63314339+witchymary@users.noreply.github.com>
 Date: Sat, 13 Jun 2026 20:05:44 -0300
 Subject: [PATCH 8/8] [assytics] Add --fps option
 
 ---
- assytics/libass_profiler.c | 21 +++++++++++++--------
- 1 file changed, 13 insertions(+), 8 deletions(-)
+ assytics/libass_profiler.c | 16 +++++++++++++---
+ 1 file changed, 13 insertions(+), 3 deletions(-)
 
 diff --git a/assytics/libass_profiler.c b/assytics/libass_profiler.c
-index 21c0aea..3a6aa96 100644
+index 21c0aea..7937e86 100644
 --- a/assytics/libass_profiler.c
 +++ b/assytics/libass_profiler.c
 @@ -6,12 +6,11 @@
@@ -64,20 +64,15 @@ index 21c0aea..3a6aa96 100644
      .res_width      = 0,
      .res_height     = 0,
      .inputfilename  = NULL,
-@@ -222,12 +232,7 @@ int main(int argc, char *argv[]) {
-   FILE* outfile = fopen(cfg.outputfilename,"w");
-   fprintf(outfile, "%s\n", cfg.inputfilename);
-   fprintf(outfile, "time,total_image_size,largest_image_size,image_count,time_benchmark\n");
--
--  for (
--    long long frame_count = 0, t;
+@@ -225,7 +235,7 @@ int main(int argc, char *argv[]) {
+ 
+   for (
+     long long frame_count = 0, t;
 -    (t = (long long)((double)frame_count * 1000.0 / fps)) < track_duration;
--    ++frame_count
--  ) {
-+  for (long long t = 0; t < track_duration; t = t + 1000/cfg.fps) {
++    (t = (long long)((double)frame_count * 1000.0 / cfg.fps)) < track_duration;
+     ++frame_count
+   ) {
      long long frame_total_image_size = 0;
-     long long frame_largest_image_size = 0;
-     long long frame_image_count = 0;
 -- 
 2.98.0
 

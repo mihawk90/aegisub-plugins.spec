@@ -1,4 +1,4 @@
-From c471cf57933ff8aad96a4c4291b9f031016ea598 Mon Sep 17 00:00:00 2001
+From 6208a43da4e16d8c8f02dba588b4d43d98c9e45a Mon Sep 17 00:00:00 2001
 From: witchymary <63314339+witchymary@users.noreply.github.com>
 Date: Fri, 12 Jun 2026 17:14:53 -0300
 Subject: [PATCH 7/8] [assytics] Add --font-dir option and ass_add_font usage
