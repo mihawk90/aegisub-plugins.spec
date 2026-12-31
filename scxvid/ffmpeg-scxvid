@@ -1,0 +1,47 @@
+#!/bin/sh
+if ! command -v ffmpeg >/dev/null 2>&1; then
+	'FFmpeg not found'
+	exit 1
+fi
+
+if ! command -v scxvid >/dev/null 2>&1; then
+	'SCXvid not found'
+	exit 1
+fi
+
+if [ "$1" = "" ] || [ "$1" = "--help" ] || [ "$1" = "-h" ]; then
+	echo "Usage:"
+	echo "$0 <videofile> [subfile]"
+	echo "    <videofile>: The video to generate keyframes from"
+	echo "    [subfile]: Add generated filepath to Aegisub Project Garbage"
+	exit 1
+fi
+
+file_vid=$1
+file_sub=$2
+
+# -loglevel error: removes "Non-monotonic DTS" warning spam
+# -stats: re-enables progress output disabled by -loglevel
+ffmpeg -hide_banner -loglevel error -stats -i "${file_vid}" \
+	-f yuv4mpegpipe -pix_fmt yuv420p -fps_mode passthrough - \
+	| scxvid "${file_vid%.*}.keyframes.txt"
+if [ "$?" = "0" ]; then
+	notify-send -u low -a 'FFmpeg-SCXvid' \
+		'Keyframes generated!' \
+		"${file_vid}"
+
+	if [ -f "${file_sub}" ]; then
+		new_lines="[Aegisub Project Garbage]\nAudio File: ${file_vid}\nVideo File: ${file_vid}\nKeyframes File: ${file_vid%.*}.keyframes.txt"
+		if grep '\[Aegisub Project Garbage\]' "${file_sub}" > /dev/null; then
+			sed -i '/Audio File/d; /Video File/d; /Keyframes File/d' "${file_sub}"
+			sed -i "s/\[Aegisub Project Garbage\]/$new_lines/" "${file_sub}"
+		else
+			sed -i "s/\[V4+ Styles\]/$new_lines\n\n[V4+ Styles\]/" "${file_sub}"
+		fi
+	fi
+else
+	notify-send -u low -a 'FFmpeg-SCXvid' \
+		'Keyframe generation failed!' \
+		"Deleting ${file_vid%.*}.keyframes.txt"
+	rm "${file_vid%.*}.keyframes.txt"
+fi
